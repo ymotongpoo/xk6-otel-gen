@@ -194,30 +194,23 @@ func (s *defaultSynthesizer) EmitLog(ctx context.Context, in LogInput) {
 	record.SetTimestamp(eventTime)
 	record.SetObservedTimestamp(eventTime)
 	record.SetSeverity(severity)
-	record.SetBody(log.StringValue(body))
+	record.SetBody(attribute.StringValue(body))
 	if in.EventName != "" {
 		record.SetEventName(in.EventName)
-		record.AddAttributes(log.KeyValue{Key: "event.name", Value: log.StringValue(in.EventName)})
+		record.AddAttributes(attribute.String("event.name", in.EventName))
 	}
 	if !logAttrsContain(in.Attributes, string(semconv.ExceptionTypeKey)) {
 		if errType, ok := stringAttr(in.Attributes, string(semconv.ErrorTypeKey)); ok && severity >= log.SeverityError {
-			record.AddAttributes(log.KeyValue{
-				Key:   string(semconv.ExceptionTypeKey),
-				Value: log.StringValue(exceptionTypeFor(errType)),
-			})
-			record.AddAttributes(log.KeyValue{
-				Key:   string(semconv.ExceptionMessageKey),
-				Value: log.StringValue(fmt.Sprintf("simulated failure: %s on %s", errType, body)),
-			})
+			record.AddAttributes(
+				semconv.ExceptionTypeKey.String(exceptionTypeFor(errType)),
+				semconv.ExceptionMessageKey.String(fmt.Sprintf("simulated failure: %s on %s", errType, body)),
+			)
 		}
 	}
 	for key, value := range in.Attributes {
-		record.AddAttributes(log.KeyValue{Key: key, Value: toLogValue(value)})
+		record.AddAttributes(attribute.KeyValue{Key: attribute.Key(key), Value: toLogValue(value)})
 	}
-	record.AddAttributes(log.KeyValue{
-		Key:   string(semconv.ServiceNameKey),
-		Value: log.StringValue(string(in.Service.Name)),
-	})
+	record.AddAttributes(semconv.ServiceNameKey.String(string(in.Service.Name)))
 
 	s.loggerFor(in.Service, in.InstanceIdx).Emit(ctx, record)
 }
@@ -581,46 +574,46 @@ func spanName(svc *topology.Service, op string) string {
 	return string(svc.Name) + "." + op
 }
 
-func toLogValue(value any) log.Value {
+func toLogValue(value any) attribute.Value {
 	switch v := value.(type) {
 	case nil:
-		return log.StringValue("")
-	case log.Value:
+		return attribute.StringValue("")
+	case attribute.Value:
 		return v
 	case string:
-		return log.StringValue(v)
+		return attribute.StringValue(v)
 	case bool:
-		return log.BoolValue(v)
+		return attribute.BoolValue(v)
 	case int:
-		return log.IntValue(v)
+		return attribute.IntValue(v)
 	case int8:
-		return log.Int64Value(int64(v))
+		return attribute.Int64Value(int64(v))
 	case int16:
-		return log.Int64Value(int64(v))
+		return attribute.Int64Value(int64(v))
 	case int32:
-		return log.Int64Value(int64(v))
+		return attribute.Int64Value(int64(v))
 	case int64:
-		return log.Int64Value(v)
+		return attribute.Int64Value(v)
 	case uint:
-		return log.Int64Value(int64(v))
+		return attribute.Int64Value(int64(v))
 	case uint8:
-		return log.Int64Value(int64(v))
+		return attribute.Int64Value(int64(v))
 	case uint16:
-		return log.Int64Value(int64(v))
+		return attribute.Int64Value(int64(v))
 	case uint32:
-		return log.Int64Value(int64(v))
+		return attribute.Int64Value(int64(v))
 	case uint64:
 		if v <= uint64(^uint(0)>>1) {
-			return log.Int64Value(int64(v))
+			return attribute.Int64Value(int64(v))
 		}
-		return log.StringValue(fmt.Sprint(v))
+		return attribute.StringValue(fmt.Sprint(v))
 	case float32:
-		return log.Float64Value(float64(v))
+		return attribute.Float64Value(float64(v))
 	case float64:
-		return log.Float64Value(v)
+		return attribute.Float64Value(v)
 	case []byte:
-		return log.BytesValue(v)
+		return attribute.ByteSliceValue(v)
 	default:
-		return log.StringValue(fmt.Sprint(v))
+		return attribute.StringValue(fmt.Sprint(v))
 	}
 }

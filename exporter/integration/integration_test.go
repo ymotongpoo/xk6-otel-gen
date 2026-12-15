@@ -79,11 +79,11 @@ func TestIntegration_ThreeSignals_Correlated(t *testing.T) {
 	record.SetTimestamp(time.Now())
 	record.SetObservedTimestamp(time.Now())
 	record.SetSeverity(otellog.SeverityInfo)
-	record.SetBody(otellog.StringValue("integration log"))
+	record.SetBody(attribute.StringValue("integration log"))
 	record.AddAttributes(
-		otellog.String("trace_id", traceIDHex),
-		otellog.String("span_id", spanIDHex),
-		otellog.String("signal", "log"),
+		attribute.String("trace_id", traceIDHex),
+		attribute.String("span_id", spanIDHex),
+		attribute.String("signal", "log"),
 	)
 	p.LoggerProvider().Logger("u4-integration").Emit(ctx, record)
 	span.End()
