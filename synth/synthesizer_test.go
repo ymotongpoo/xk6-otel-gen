@@ -763,29 +763,11 @@ func requireSingleLog(t *testing.T, recorder *logRecorder) sdklog.Record {
 
 func logAttrs(record sdklog.Record) map[string]string {
 	attrs := map[string]string{}
-	record.WalkAttributes(func(kv otellog.KeyValue) bool {
-		attrs[kv.Key] = logValueString(kv.Value)
+	record.WalkAttributes(func(kv attribute.KeyValue) bool {
+		attrs[string(kv.Key)] = kv.Value.String()
 		return true
 	})
 	return attrs
-}
-
-func logValueString(value otellog.Value) string {
-	switch value.Kind() {
-	case otellog.KindString:
-		return value.AsString()
-	case otellog.KindBool:
-		if value.AsBool() {
-			return "true"
-		}
-		return "false"
-	case otellog.KindInt64:
-		return value.String()
-	case otellog.KindFloat64:
-		return value.String()
-	default:
-		return value.String()
-	}
 }
 
 func hasBoolAttr(kvs []attribute.KeyValue, key attribute.Key, want bool) bool {

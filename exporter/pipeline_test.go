@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"go.opentelemetry.io/otel/attribute"
 	"go.opentelemetry.io/otel/log"
 	"go.opentelemetry.io/otel/metric"
 	sdklog "go.opentelemetry.io/otel/sdk/log"
@@ -60,7 +61,7 @@ func TestPipeline_SamplerTraceIDRatioZero_DropsTracesOnly(t *testing.T) {
 	}
 	counter.Add(ctx, 1)
 	record := log.Record{}
-	record.SetBody(log.StringValue("still logged"))
+	record.SetBody(attribute.StringValue("still logged"))
 	p.LoggerProvider().Logger("test").Emit(ctx, record)
 
 	if err := p.Shutdown(ctx); err != nil {
